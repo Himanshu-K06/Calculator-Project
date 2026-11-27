@@ -258,25 +258,27 @@ function addDecimal(){
         // if the number has not been entered and i pressed decimal
         else if(display1==="0" || display1===""){
             display1 = "0.";
-            if(num1===undefined){
+            if(num1===undefined || num1===0){
                 num1 = +display1;
                 decimalFlag_Num1 = true;
             }
-            else if(num2===undefined){
+            else if(num2===undefined || num2===0){
                 num2 = +display1;
                 decimalFlag_Num2 = true;
             }
         }
         // num1 is entered or not entered.
-        else if(operator === undefined && !decimalFlag_Num1){
+        else if(num1 && operator === undefined && !decimalFlag_Num1){
             decimalFlag_Num1 = true;
             display1 = display1 + ".";
             num1 = +display1;
         }
         // num1 and operator are selected 
-        else if(num1 && operator && !decimalFlag_Num2){
-            display1 = "0";
-            updateDisplay1();
+        else if(operator && !decimalFlag_Num2){
+            if(num2===undefined){
+                display1 = "0";
+                updateDisplay1();
+            }
             decimalFlag_Num2 = true;
             display1 = display1 + ".";
             num2 = +display1; 
