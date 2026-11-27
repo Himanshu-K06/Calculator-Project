@@ -109,13 +109,11 @@ function enterPressed(){
             resultShowed = true; 
         } 
         else if(num1!==undefined && num2!==undefined && operator_flag){ 
-        // num1 , num2, operator -- all entered and then equals to
+        // num1 , num2, operator -- all entered and then equals to, complete the operation, give result
             operation(num1,num2,operator);
             updateDisplay2();
+            decimalFlag_Num2 = false;
             resultShowed = true;
-        }   
-        else if(num1!==undefined && operator_flag){
-            updateDisplay2();
         }
     }
 }
