@@ -40,7 +40,10 @@ function operation(first,second,op){
     else if(op==='/') result = divide(first,second);
     // if after any operation, the output became too large,the trim it, because only the display1 string is trimmed, not the actual number stored in num1,2 or result
     let temp = `${result}`;
-    if(temp.length>4 && result!=="ERROR"){
+    if(Math.abs(result)<=0.0001 && Math.abs(result)>=0){
+        result = +result.toFixed(8);
+    }   
+    else if(result!=="ERROR" && temp.length>4){
         result = +result.toFixed(4);  // to fixed take number as i/p and returns a string after limiting the number of digit after decimal, the number before decimal stays as it is.
 // to fix only works on decimals, will not work on big numbers that don't have decimals, like 1988387185838, i need 'e' for them
     }
@@ -88,8 +91,6 @@ function updateDisplay2(){
         num1 = +result;
         operator = undefined;
         operator_flag = false;
-        // check all the values 
-        console.table(num1,num2,operator,operator_flag,result,display1,display2);
     }
     else if(num1!==undefined && operator_flag){ // result is showed and now i clicked on anohter opertor to chain the operation using previous result
 // this has to come after the second case because if i put this before case 2 then case 2 will never execute  
