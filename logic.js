@@ -263,7 +263,7 @@ function addDecimal(){
         // if the number has not been entered and i pressed decimal
         else if(display1==="0" || display1===""){
             display1 = "0.";
-            if(num1===undefined || num1===0){
+            if((num1===undefined || num1===0) && !operator_flag){ // add !operator_flag so that it knows ki decimal first number m jayega ya second number m otherwise if i do 0+ "." pressed, then the decimal is assigned to num1 and num2 is taking without decimal, this "&& !operator_flag" prevents that behavior
                 num1 = +display1;
                 decimalFlag_Num1 = true;
             }
