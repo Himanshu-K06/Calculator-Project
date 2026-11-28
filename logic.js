@@ -38,9 +38,11 @@ function operation(first,second,op){
     else if(op==='-') result = sub(first,second);
     else if(op==='x') result = multiply(first,second);
     else if(op==='/') result = divide(first,second);
+    // debug -- to check what result store when i perform calculation using very very small numbers
+    console.table(result,num1,num2);
     // if after any operation, the output became too large,the trim it, because only the display1 string is trimmed, not the actual number stored in num1,2 or result
     let temp = `${result}`;
-    if(Math.abs(result)<=0.0001 && Math.abs(result)>=0){
+    if(Math.abs(result)<=1 && Math.abs(result)>=0){
         result = +result.toFixed(8);
     }   
     else if(result!=="ERROR" && temp.length>4){
@@ -48,6 +50,9 @@ function operation(first,second,op){
 // to fix only works on decimals, will not work on big numbers that don't have decimals, like 1988387185838, i need 'e' for them
     }
     else if(result==="ERROR") errorFlag = true;
+    // if num2 is decimal and num1 is non decimal and after multiplication, the decimal result is assigned to num1 and it becomes decimal but it's decimal flag is still false, num2 will be marked as false  once the calculation is complete and if both num1 and num2 are decimal, after operation, num1 contains decimal value and it's decimal flag is still true while decimal flag for num2 will be marked as false
+    !Number.isInteger(result)? decimalFlag_Num1 = true : decimalFlag_Num1 = false;
+    // Number.isInteger(x) returns true if a number is true integer or if it can be written as integer like 2.00000000000, it returns false if x is decimal number or not a number, better than making result string and then checking for "." for decimal numbers, Number.isInteger() will handle very small numbers too 
 }
 
 
@@ -89,7 +94,9 @@ function updateDisplay2(){
         firstDisplay.textContent = display1;
         num2 = undefined;
         num1 = +result;
+        result = undefined;
         operator = undefined;
+        decimalFlag_Num2=false; // num1,2 are decimal or anyone of them is decimal, now the result is decimal too, result will be num1, num2 is undefined, make it's decimal flag as false, as 
         operator_flag = false;
     }
     else if(num1!==undefined && operator_flag){ // result is showed and now i clicked on anohter opertor to chain the operation using previous result
@@ -112,7 +119,6 @@ function enterPressed(){
         // num1 , num2, operator -- all entered and then equals to, complete the operation, give result
             operation(num1,num2,operator);
             updateDisplay2();
-            decimalFlag_Num2 = false;
             resultShowed = true;
         }
     }
@@ -216,8 +222,7 @@ function updateOperator(op){
     if(!errorFlag && num1!==undefined){
         // trying to enter negative number as num1 and add irresponsiveness to other operators being pressed before num1
         if(op==="*") op = "x"
-        if(resultShowed){
-            result = undefined;
+        if(resultShowed){ // result dikhane k baad koi operator press kara to use the result as num1
             operator = op;
             operator_flag = true;
             updateDisplay2();
@@ -236,6 +241,7 @@ function updateOperator(op){
             num1 = result;
             num2 = undefined;
             result = undefined;
+            decimalFlag_Num2=false;
             operator = op;
             updateDisplay2();
             firstDisplay.textContent = "";
