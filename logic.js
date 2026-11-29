@@ -39,7 +39,8 @@ function operation(first,second,op){
     else if(op==='x') result = multiply(first,second);
     else if(op==='/') result = divide(first,second);
     // debug -- to check what result store when i perform calculation using very very small numbers
-    console.table(result,num1,num2);
+    // console.table(result,num1,num2);
+
     // if after any operation, the output became too large,the trim it, because only the display1 string is trimmed, not the actual number stored in num1,2 or result
     let temp = `${result}`;
     if(Math.abs(result)<=1 && Math.abs(result)>=0){
@@ -135,29 +136,46 @@ function removeLast(){
         // remove nothing if the display1 is empty -- means there is no number entered and remove nothing 
         // when the operator is given but the second number is not mentioned yet
             if((display1==="0") || (operator_flag && num2===undefined)){}
+            else if(display1.includes("e")){ 
+// when 0.999999999135 - 1 , the output is very very small -> "-1e-8" -> avoid removing the scientific notation
+                // do nothing.
+            }
             else{  // num1 is not undefined OR operator flag is true and num 2 is not zero
                 // change the display variable
                 let len = display1.length;
                 if(len>1){
-                    if(num1<0 && len===2){  // negative single digit like : -5, when backspace clicked, should become 0 instead of removing 5 and leaving just "-"
+                    if(display1 === "-0"){
+                        display1="0";
+                        (operator_flag)? num2=0 : num1=0;
+                        updateDisplay1();
+                    } 
+                    // for negative numbers > -10 in num1
+                    else if(num1<0 && len===2){  // negative single digit like : -5, when backspace clicked, should become 0 instead of removing 5 and leaving just "-"
                         display1="0";
                         num1=0;
                         updateDisplay1();
                     }
-                    else if(num2<0 && len===2){
+                    else if(num2<0 && len===2){   // for negative numbers > -10 in num2
                         display1 = "0";
                         num2=0;
                         updateDisplay1();
                     }
                     else{
+                        // length of display1 string is more than 2, which means it can have a decimal so check for decimal at the end of the string 
+                        if(display1.endsWith(".")){
+                            if(operator_flag) decimalFlag_Num2 = false;
+                            else decimalFlag_Num1 = false;
+                        }
                         display1 = display1.slice(0,len-1);
                         updateDisplay1();
                         // update num 1 and num2 accordingly
                         if(operator_flag) num2 = +display1; 
                         else num1 = +display1;
+
+                        console.log(`num1: ${num1},\nflag num1: ${decimalFlag_Num1} , \nnum2: ${num2}, \nflag num2: ${decimalFlag_Num2}`);
                     }
                 }
-                else if(len===1){
+                else if(len===1){ // for positive numbers <10
                     display1 = "0";
                     if(operator_flag) num2 = 0; 
                     else num1 = 0;
@@ -232,7 +250,6 @@ function updateOperator(op){
             operator = op;
             operator_flag = true;
             updateDisplay2();
-            console.log(`${operator} operator is selected`);
         }
 // after entering num1,op,num2 when i press any operator again, perform the previous calculation, use its result as num1,then use currently pressed opertor , update display 2, emtpy display1, make it like middle of entering operands like operand 1 is gained from result,op is also given in input and now enter num2 then press enter or just press another operator to update things - if = pressed, show final result and update displays, if another operator pressed, repeat the previous actions
         else if(num1!==undefined && num2!==undefined && operator!==undefined){
